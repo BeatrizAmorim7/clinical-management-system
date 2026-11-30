@@ -1,89 +1,81 @@
-# Sistema de Gestão Clínica (GPC + GLM)
+# Clinical Management System (GPC + GLM)
 
-Aplicação web em Django que integra dois subsistemas de saúde. O **GPC** (Gestão de Prestação de Cuidados) gere utentes, profissionais, consultas, atos de enfermagem e receitas. O **GLM** (Gestão Logística de Medicamentos) gere fornecedores, medicamentos e stock.
+Django web application that integrates two healthcare subsystems. **GPC** (*Gestão de Prestação de Cuidados*, care delivery management) handles patients, healthcare professionals, appointments, nursing procedures and prescriptions. **GLM** (*Gestão Logística de Medicamentos*, medication logistics management) handles suppliers, medications and stock.
 
-Quando o médico regista uma consulta, o sistema pode emitir uma receita. Quando o farmacêutico dispensa essa receita, o stock do medicamento desce automaticamente no GLM.
+When a doctor records an appointment, the system can issue a prescription. When a pharmacist dispenses that prescription, the medication stock is automatically reduced in GLM.
 
-Projeto desenvolvido na unidade curricular de Aplicações Distribuídas, no Mestrado em Engenharia Biomédica (Informática Médica), no ano letivo 2024/2025. 
+Developed for the Distributed Applications course of the Master's in Biomedical Engineering (Medical Informatics), 2024/2025 academic year. The user interface is in Portuguese.
 
+## Features
 
-## Funcionalidades
+Each user has a role and, after logging in, is redirected to their own dashboard.
 
-Cada utilizador tem um perfil e, depois do login, é enviado para o seu dashboard.
-
-| Perfil | O que pode fazer |
+| Role | What they can do |
 |---|---|
-| **Médico** | Registar consultas e ver as agendadas e efetuadas. Se a descrição indicar um medicamento e a quantidade (por exemplo `paracetamol, 2`), é emitida uma receita com validade de 6 meses |
-| **Enfermeiro** | Registar atos de enfermagem e ver os agendados e realizados |
-| **Utente** | Consultar as suas consultas, atos de enfermagem e receitas |
-| **Farmacêutico** | Dispensar receitas, ver alertas de stock abaixo do mínimo e o histórico de dispensas |
-| **Administrador** | Ver estatísticas gerais e pesquisar consultas, atos e dispensas por profissional |
+| **Doctor** | Record appointments and view upcoming and past ones. If the description names a medication and a quantity (e.g. `paracetamol, 2`), a prescription valid for 6 months is issued |
+| **Nurse** | Record nursing procedures and view upcoming and past ones |
+| **Patient** | View their appointments, nursing procedures and prescriptions |
+| **Pharmacist** | Dispense prescriptions, see low-stock alerts and their dispensing history |
+| **Administrator** | View overall statistics and search appointments, procedures and dispensations by professional |
 
-Antes de dispensar uma receita, o sistema confirma que está dentro da validade, que ainda não foi dispensada e que há stock suficiente. A dispensa e a atualização do stock são gravadas na mesma transação.
-Cada dashboard só está acessível ao perfil correspondente.
+Before dispensing a prescription, the system checks that it has not expired, has not been dispensed yet and that there is enough stock. The dispensation and the stock update are saved in a single transaction.
 
-## Arquitetura
+Each dashboard is only accessible to the matching role.
 
-```mermaid
-flowchart LR
-    U[Browser] --> D[Django]
-    D --> GPC[App GPC<br/>utentes, consultas,<br/>receitas, dispensas]
-    D --> GLM[App GLM<br/>fornecedores,<br/>medicamentos, stock]
-    GPC -- receita aponta para medicamento --> GLM
-    GPC -- dispensa desce o stock --> GLM
-    GPC --> DB[(SQLite)]
-    GLM --> DB
-```
+## Architecture
+The two subsystems are Django apps within the same project and share the database. Pages are rendered server-side with Django templates and Bootstrap. Both subsystems also expose a REST API built with Django REST Framework.
 
-Os dois subsistemas são apps Django dentro do mesmo projeto e partilham a base de dados. As páginas são renderizadas no servidor com templates Django e Bootstrap. Os dois subsistemas expõem também uma API REST com Django REST Framework.
+## Tech stack
 
-## Tecnologias
-
-- Python 3 e Django 5
+- Python 3 and Django 5
 - Django REST Framework
-- SQLite 
+- SQLite
 - Bootstrap 5
 
-## Como correr
+## Getting started
 
 ```bash
-git clone <url-do-repositorio>
-cd <pasta-do-projeto>
+git clone https://github.com/BeatrizAmorim7/sistema-gestao-clinica.git
+cd sistema-gestao-clinica
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Depois, em `http://127.0.0.1:8000/admin/`, cria os grupos `Utente`, `Medico`, `Enfermeiro` e `Farmaceutico` (sem acentos). Os utilizadores registam-se em `/register/` e entram em `/login/`.
+The user roles (patient, doctor, nurse and pharmacist) are created automatically by the migrations. Users sign up at `/register/` and log in at `/login/`. The superuser has access to the admin panel at `/admin/` and to the statistics dashboard.
 
-Para testar o fluxo completo:
-1. Com o administrador, regista um fornecedor e um medicamento em `/register_glm/fornecedor/` e define o stock no admin.
-2. Regista um médico, um utente e um farmacêutico.
-3. Como médico, cria uma consulta com a descrição `<nome do medicamento>, 2`.
-4. Como farmacêutico, dispensa a receita e confirma que o stock desceu.
 
-## API REST
+To try the full flow:
 
-Todos os endpoints exigem sessão iniciada.
+1. As the administrator, add a supplier and a medication at `/register_glm/fornecedor/` and set its stock in the admin panel.
+2. Register a doctor, a patient and a pharmacist.
+3. As the doctor, create an appointment with the description `<medication name>, 2`.
+4. As the pharmacist, dispense the prescription and check that the stock went down.
 
-| Endpoint | Descrição |
+## REST API
+
+All endpoints require an authenticated session.
+
+| Endpoint | Description |
 |---|---|
-| `/Utente/`, `/Medico/`, `/Enfermeiro/`, `/Farmaceutico/` | Profissionais e utentes |
-| `/Receita/` | Receitas emitidas |
-| `/Fornecedor/`, `/Medicamento/`, `/StockMedicamento/` | Dados do GLM |
-| `/alertas-stock/` | Medicamentos com stock igual ou abaixo do mínimo |
-| `/dispensas/` (POST) | Regista uma dispensa e atualiza o stock |
+| `/Utente/`, `/Medico/`, `/Enfermeiro/`, `/Farmaceutico/` | Patients and professionals |
+| `/Receita/` | Issued prescriptions |
+| `/Fornecedor/`, `/Medicamento/`, `/StockMedicamento/` | GLM data (suppliers, medications, stock) |
+| `/alertas-stock/` | Medications at or below minimum stock |
+| `/dispensas/` (POST) | Records a dispensation and updates the stock |
 
-## Estrutura
+## Project structure
 
 ```
-healthcare_system/   configuração do projeto
-gpc/                 app clínica (models, views, templates)
-glm/                 app de medicamentos e stock
+healthcare_system/   project settings
+gpc/                 clinical app (models, views, templates)
+glm/                 medication and stock app
 ```
 
-## Autoria
+## Team
+Academic project for the Distributed Applications course, 2024/2025.
 
-<!-- Indicar se foi trabalho de grupo e qual foi a tua parte -->
-Beatriz Amorim
+- [Beatriz Amorim](https://github.com/BeatrizAmorim7)
+- [Carolina Santos](https://github.com/a92652)
+- [Catarina Nunes](https://github.com/catarinnanunes)
