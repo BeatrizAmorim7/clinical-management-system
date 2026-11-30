@@ -1,0 +1,161 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Estatísticas{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Estatísticas</h1>
+
+<!-- Totais de utilizadores -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Médicos</div>
+                <div class="fs-2 fw-bold">{{ total_medicos }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Enfermeiros</div>
+                <div class="fs-2 fw-bold">{{ total_enfermeiros }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Farmacêuticos</div>
+                <div class="fs-2 fw-bold">{{ total_farmaceuticos }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Utentes</div>
+                <div class="fs-2 fw-bold">{{ total_utentes }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Atividade -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Consultas agendadas</div>
+                <div class="fs-2 fw-bold text-primary">{{ consultas_agendadas }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Consultas realizadas</div>
+                <div class="fs-2 fw-bold text-success">{{ consultas_realizadas }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted">Atos de enfermagem</div>
+                <div class="fs-2 fw-bold">{{ atos_totais }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pesquisas -->
+<div class="row g-4">
+    <!-- Consultas por médico -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Consultas por médico</div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    <select name="medico_id" class="form-select">
+                        {% for medico in medicos %}
+                        <option value="{{ medico.id }}">{{ medico.nome_medico }}</option>
+                        {% empty %}
+                        <option value="">Sem médicos</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Ver</button>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for consulta in consultas_filtradas %}
+                    <li class="list-group-item px-0">
+                        <div class="small text-muted">{{ consulta.data_hora|date:"d/m/Y H:i" }} · {{ consulta.id_utente.nome_utente }}</div>
+                        {{ consulta.descricao }}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">Nenhuma consulta.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atos por enfermeiro -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Atos por enfermeiro</div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    <select name="enfermeiro_id" class="form-select">
+                        {% for enfermeiro in enfermeiros %}
+                        <option value="{{ enfermeiro.id }}">{{ enfermeiro.nome_enfermeiro }}</option>
+                        {% empty %}
+                        <option value="">Sem enfermeiros</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Ver</button>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for ato in atos_filtrados %}
+                    <li class="list-group-item px-0">
+                        <div class="small text-muted">{{ ato.data_hora|date:"d/m/Y H:i" }} · {{ ato.id_utente.nome_utente }}</div>
+                        {{ ato.descricao }}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">Nenhum ato.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispensas por farmacêutico -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Dispensas por farmacêutico</div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    <select name="farmaceutico_id" class="form-select">
+                        {% for farmaceutico in farmaceuticos %}
+                        <option value="{{ farmaceutico.id }}">{{ farmaceutico.nome_farmaceutico }}</option>
+                        {% empty %}
+                        <option value="">Sem farmacêuticos</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Ver</button>
+                </form>
+                <ul class="list-group list-group-flush">
+                    {% for dispensa in dispensas_filtradas %}
+                    <li class="list-group-item px-0">
+                        <div class="small text-muted">{{ dispensa.data_hora|date:"d/m/Y H:i" }} · {{ dispensa.receita.consulta.id_utente.nome_utente }}</div>
+                        {{ dispensa.receita.medicamento.descricao }} ({{ dispensa.receita.quantidade }})
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 text-muted">Nenhuma dispensa.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

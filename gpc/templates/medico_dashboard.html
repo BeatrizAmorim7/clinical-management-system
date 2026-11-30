@@ -1,0 +1,90 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Dashboard do Médico{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Dashboard do Médico</h1>
+
+{% if errors %}
+<div class="alert alert-danger">
+    {% for field, error_list in errors.items %}
+        <div>{{ field }}: {{ error_list.0 }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Formulário -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Adicionar consulta</div>
+            <div class="card-body">
+                <form action="/consultas/criar/" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="data_hora" class="form-label">Data e hora</label>
+                        <input type="datetime-local" id="data_hora" name="data_hora" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_utente" class="form-label">Utente</label>
+                        <select id="id_utente" name="id_utente" class="form-select" required>
+                            {% for utente in utentes %}
+                            <option value="{{ utente.id }}">{{ utente.nome_utente }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea id="descricao" name="descricao" class="form-control" rows="3" required></textarea>
+                        <div class="form-text">Para emitir receita escreva o medicamento e a quantidade, por exemplo "paracetamol, 2".</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Adicionar consulta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listas -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Consultas agendadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Utente</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for consulta in consultas_agendadas %}
+                        <tr>
+                            <td>{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ consulta.id_utente.nome_utente }}</td>
+                            <td>{{ consulta.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem consultas agendadas.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Consultas efetuadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Utente</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for consulta in consultas_efetuadas %}
+                        <tr>
+                            <td>{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ consulta.id_utente.nome_utente }}</td>
+                            <td>{{ consulta.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem consultas efetuadas.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

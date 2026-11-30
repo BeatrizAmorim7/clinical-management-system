@@ -1,0 +1,36 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Adicionar medicamento{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Passo 2 de 2 · Medicamento</div>
+            <div class="card-body">
+
+                {% if warning %}
+                <div class="alert alert-warning py-2">{{ warning }}</div>
+                {% elif errors %}
+                <div class="alert alert-danger py-2">Não foi possível guardar o medicamento. Verifique se o código já existe.</div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="codigo" class="form-label">Código</label>
+                        <input type="text" id="codigo" name="codigo" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <input type="text" id="descricao" name="descricao" class="form-control" required>
+                        <div class="form-text">É este nome que o médico escreve na consulta para emitir a receita.</div>
+                    </div>
+                    <input type="hidden" name="fornecedor_id" value="{{ fornecedor_id }}">
+                    <button type="submit" class="btn btn-primary w-100">Adicionar medicamento</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Dashboard do Farmacêutico{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Dashboard do Farmacêutico</h1>
+
+<div class="row g-4">
+    <!-- Receitas por dispensar -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Receitas por dispensar</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Utente</th><th>Medicamento</th><th>Qtd.</th><th>Validade</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    {% for receita in receitas_pendentes %}
+                        <tr>
+                            <td>{{ receita.consulta.id_utente.nome_utente }}</td>
+                            <td>{{ receita.medicamento.descricao }}</td>
+                            <td>{{ receita.quantidade }}</td>
+                            <td>
+                                {{ receita.validade|date:"d/m/Y" }}
+                                {% if receita.validade < hoje %}
+                                    <span class="badge bg-danger">Expirada</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'dispensar_receita' receita.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-primary">Dispensar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-muted">Não há receitas por dispensar.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas de stock -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header fw-semibold">Alertas de stock</div>
+            <ul class="list-group list-group-flush">
+                {% for stock in alertas_stock %}
+                <li class="list-group-item d-flex justify-content-between">
+                    {{ stock.medicamento.descricao }}
+                    <span class="badge bg-warning text-dark">{{ stock.stock_atual }} / mín. {{ stock.stock_minimo }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Todos os medicamentos têm stock.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">As minhas dispensas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Utente</th><th>Medicamento</th><th>Qtd.</th></tr></thead>
+                    <tbody>
+                    {% for dispensa in historico %}
+                        <tr>
+                            <td>{{ dispensa.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ dispensa.receita.consulta.id_utente.nome_utente }}</td>
+                            <td>{{ dispensa.receita.medicamento.descricao }}</td>
+                            <td>{{ dispensa.receita.quantidade }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-muted">Ainda não fez nenhuma dispensa.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

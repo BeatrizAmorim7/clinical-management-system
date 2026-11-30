@@ -1,0 +1,48 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Adicionar fornecedor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Passo 1 de 2 · Fornecedor</div>
+            <div class="card-body">
+
+                {% if warning %}
+                <div class="alert alert-warning py-2">{{ warning }}</div>
+                {% endif %}
+
+                {% if errors %}
+                <div class="alert alert-danger py-2">
+                    {% for field, messages in errors.items %}
+                        <div><strong>{{ field }}</strong> {{ messages.0 }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" id="nome" name="nome" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contacto" class="form-label">Contacto</label>
+                        <input type="text" id="contacto" name="contacto" class="form-control" maxlength="9" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tipo" class="form-label">Tipo</label>
+                        <input type="text" id="tipo" name="tipo" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="localidade" class="form-label">Localidade</label>
+                        <input type="text" id="localidade" name="localidade" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Seguinte</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

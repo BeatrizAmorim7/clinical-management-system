@@ -1,0 +1,104 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Dashboard do Utente{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Dashboard do Utente</h1>
+
+<div class="row g-4">
+    <!-- Consultas agendadas -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Consultas agendadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Médico</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for consulta in consultas_agendadas %}
+                        <tr>
+                            <td>{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ consulta.id_profissional.nome_medico }}<br>
+                                <small class="text-muted">{{ consulta.id_profissional.especialidade }}</small></td>
+                            <td>{{ consulta.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem consultas agendadas.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultas efetuadas -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Consultas efetuadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Médico</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for consulta in consultas_efetuadas %}
+                        <tr>
+                            <td>{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ consulta.id_profissional.nome_medico }}<br>
+                                <small class="text-muted">{{ consulta.id_profissional.especialidade }}</small></td>
+                            <td>{{ consulta.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem consultas efetuadas.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atos de enfermagem -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Atos de enfermagem</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Enfermeiro</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for ato in atos_enfermagem %}
+                        <tr>
+                            <td>{{ ato.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ ato.id_profissional.nome_enfermeiro }}</td>
+                            <td>{{ ato.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem atos de enfermagem.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receitas -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Receitas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Medicamento</th><th>Qtd.</th><th>Emitida</th><th>Válida até</th></tr></thead>
+                    <tbody>
+                    {% for receita in receitas %}
+                        <tr>
+                            <td>{{ receita.medicamento.descricao }}</td>
+                            <td>{{ receita.quantidade }}</td>
+                            <td>{{ receita.data_emissao|date:"d/m/Y" }}</td>
+                            <td>{{ receita.validade|date:"d/m/Y" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-muted">Não tem receitas.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

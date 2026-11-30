@@ -1,0 +1,89 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Dashboard do Enfermeiro{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Dashboard do Enfermeiro</h1>
+
+{% if errors %}
+<div class="alert alert-danger">
+    {% for field, error_list in errors.items %}
+        <div>{{ field }}: {{ error_list.0 }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Formulário -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Adicionar ato de enfermagem</div>
+            <div class="card-body">
+                <form action="/atos_enfermagem/criar/" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="data_hora" class="form-label">Data e hora</label>
+                        <input type="datetime-local" id="data_hora" name="data_hora" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_utente" class="form-label">Utente</label>
+                        <select id="id_utente" name="id_utente" class="form-select" required>
+                            {% for utente in utentes %}
+                            <option value="{{ utente.id }}">{{ utente.nome_utente }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea id="descricao" name="descricao" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Adicionar ato</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listas -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Atos agendados</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Utente</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for ato in atos_enfermagem_agendados %}
+                        <tr>
+                            <td>{{ ato.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ ato.id_utente.nome_utente }}</td>
+                            <td>{{ ato.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem atos de enfermagem agendados.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Atos realizados</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Data</th><th>Utente</th><th>Descrição</th></tr></thead>
+                    <tbody>
+                    {% for ato in atos_enfermagem_realizados %}
+                        <tr>
+                            <td>{{ ato.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td>{{ ato.id_utente.nome_utente }}</td>
+                            <td>{{ ato.descricao }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">Não tem atos de enfermagem realizados.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

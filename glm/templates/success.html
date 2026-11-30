@@ -1,0 +1,18 @@
+{% extends 'base_generic.html' %}
+
+{% block title %}Registo concluído{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="alert alert-success">
+                    {{ message|default:"Registo concluído com sucesso." }}
+                </div>
+                <a href="/register_glm/fornecedor/" class="btn btn-primary">Adicionar outro medicamento</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
