@@ -26,13 +26,7 @@ Cada dashboard só está acessível ao perfil correspondente.
 
 ```mermaid
 flowchart LR
-    U[Browser] --> D[Django]
-    D --> GPC[App GPC<br/>utentes, consultas,<br/>receitas, dispensas]
-    D --> GLM[App GLM<br/>fornecedores,<br/>medicamentos, stock]
-    GPC -- receita aponta para medicamento --> GLM
-    GPC -- dispensa desce o stock --> GLM
-    GPC --> DB[(SQLite)]
-    GLM --> DB
+    GPC["GPC<br/>Consultas e receitas"] -- "dispensa desce o stock" --> GLM["GLM<br/>Medicamentos e stock"]
 ```
 
 Os dois subsistemas são apps Django dentro do mesmo projeto e partilham a base de dados. As páginas são renderizadas no servidor com templates Django e Bootstrap. Os dois subsistemas expõem também uma API REST com Django REST Framework.
