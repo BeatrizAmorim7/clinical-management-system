@@ -72,3 +72,9 @@ gpc/                 clinical app (models, views, templates)
 glm/                 medication and stock app
 docs/                screenshots
 ```
+
+## Team
+
+- [Beatriz Amorim](https://github.com/BeatrizAmorim7)
+- [Carolina Santos](https://github.com/a92652)
+- [Catarina Nunes](https://github.com/catarinnanunes)
