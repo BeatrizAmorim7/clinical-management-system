@@ -3,3 +3,7 @@ __pycache__/
 *.sqlite3
 *.sqlite3-journal
 .venv/
+
+# Java build output
+java-rmi/out/
+*.class
